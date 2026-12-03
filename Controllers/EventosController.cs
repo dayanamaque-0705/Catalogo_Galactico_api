@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Models;
 using Services;
@@ -7,6 +8,7 @@ namespace Controllers;
 [ApiController]
 [Route("eventos")]
 [Produces("application/json")]
+[Authorize]
 public sealed class EventosController(ICatalogoService catalogo) : ControllerBase
 {
     [HttpGet]

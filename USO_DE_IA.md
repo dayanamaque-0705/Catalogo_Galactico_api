@@ -14,10 +14,3 @@ Se utilizó la asistencia de IA para diagnosticar, depurar y resolver las siguie
 
 Se utilizó la asistencia de IA para la organización, redacción y estructuración técnica de la documentación del proyecto:
 
-- Redacción estructurada del archivo `README.md`, incluyendo los requisitos previos, inicialización del servicio en Windows 
-
----
-
-## 3. Autenticación y propiedad de recursos
-
-Se utilizó la asistencia de IA para integrar autenticación JWT, proteger las rutas de personajes y cuentas, y comprobar que el propietario o un administrador acceda a cada recurso. El rol `Administrador` se valida con el mismo valor emitido en el claim `role` del token. Las cuentas nuevas reciben el rol `Usuario`, y la propiedad de cada personaje se obtiene del claim de identidad, no del request.

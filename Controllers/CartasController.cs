@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Models;
 using Services;
@@ -7,6 +8,7 @@ namespace Controllers;
 [ApiController]
 [Route("cartas")]
 [Produces("application/json")]
+[Authorize]
 public sealed class CartasController(ICatalogoService catalogo) : ControllerBase
 {
     [HttpGet]

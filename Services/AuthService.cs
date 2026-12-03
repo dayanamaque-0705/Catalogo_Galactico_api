@@ -15,12 +15,23 @@ public sealed class AuthService(
     IPasswordHasher<Usuario> passwordHasher,
     ITokenService tokenService) : IAuthService
 {
+    private static readonly Lazy<string> HashFicticio = new(() =>
+        new PasswordHasher<Usuario>().HashPassword(
+            new Usuario { Correo = "inexistente", PasswordHash = string.Empty },
+            Guid.NewGuid().ToString()));
+
     public async Task<LoginResponse?> IniciarSesionAsync(LoginRequest request, CancellationToken ct)
     {
         var correo = request.Correo.Trim().ToLowerInvariant();
         var usuario = await db.Usuarios.FirstOrDefaultAsync(u => u.Correo == correo, ct);
         if (usuario is null)
+        {
+            passwordHasher.VerifyHashedPassword(
+                new Usuario { Correo = correo, PasswordHash = string.Empty },
+                HashFicticio.Value,
+                request.Contrasena);
             return null;
+        }
 
         var resultado = passwordHasher.VerifyHashedPassword(usuario, usuario.PasswordHash, request.Contrasena);
         if (resultado == PasswordVerificationResult.Failed)
