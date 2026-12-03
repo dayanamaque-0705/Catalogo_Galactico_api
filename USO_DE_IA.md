@@ -14,3 +14,5 @@ Se utilizó la asistencia de IA para diagnosticar, depurar y resolver las siguie
 
 Se utilizó la asistencia de IA para la organización, redacción y estructuración técnica de la documentación del proyecto:
 
+- Redacción estructurada del archivo `README.md`, incluyendo los requisitos previos, inicialización del servicio en Windows 
+

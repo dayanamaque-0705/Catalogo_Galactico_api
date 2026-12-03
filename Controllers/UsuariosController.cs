@@ -12,7 +12,7 @@ namespace Controllers;
 [Authorize]
 public sealed class UsuariosController(IUsuarioService usuarios) : ControllerBase
 {
-    /// <summary>Obtiene una cuenta sin revelar su hash de contraseña.</summary>
+    //Obtiene una cuenta sin revelar su hash de contraseña
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]

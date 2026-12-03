@@ -6,11 +6,18 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Models;
 using Services;
 using System.Threading.RateLimiting;
+using Middleware;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.UseSerilog((context, configuration) => configuration
+    .ReadFrom.Configuration(context.Configuration)
+    .Enrich.FromLogContext());
 
 // Configuración de MySQL con Entity Framework Core
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -83,6 +90,8 @@ builder.Services
         };
     });
 builder.Services.AddAuthorization();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, ForbidLoggingAuthorizationResultHandler>();
 
 var origenesPermitidos = builder.Configuration.GetSection("Cors:Origenes").Get<string[]>() ?? [];
 if (origenesPermitidos.Any(origen =>
@@ -107,6 +116,7 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+app.UseMiddleware<CorrelationRequestMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
