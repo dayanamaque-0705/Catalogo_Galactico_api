@@ -51,13 +51,12 @@ Se corrigió el nombre de servicio con mayúsculas (`Catalogo_Galactico_api` cau
 
 ## Docker Hub y Render
 
-- **Docker Hub:** existe imagen local, pero no se verificó publicación pública ni se comprobó autenticación; nombre/URL públicos pendientes.
-- **Render:** no hay URL o servicio desplegado verificado.
+- **Imagen pública en Docker Hub:** [`dayana057/catalogo-galactico-api:ec4`](https://hub.docker.com/r/dayana057/catalogo-galactico-api). La etiqueta `ec4` está publicada.
+- **Servicio Render:** [`https://catalogo-galactico-api-fxdp.onrender.com`](https://catalogo-galactico-api-fxdp.onrender.com). Verificación de `/health`: HTTP **200**, cuerpo `Healthy`.
+- **Base de datos:** MySQL alojado en Railway, host `reseau.proxy.rlwy.net`, puerto `56517`. No se incluyen credenciales en este informe.
 - **Forwarded headers:** `Program.cs` no registra ni usa `ForwardedHeaders`. Si se despliega tras proxy, configurar confianza solo para proxies/redes confiables y validar IP/rate limit; no aceptar `X-Forwarded-*` arbitrarios.
-- **Configuración de Render:** `ConnectionStrings__DefaultConnection` debe apuntar a MySQL accesible desde Render (**no** `Server=mysql`, válido solo dentro de Compose); configurar secretos y health path `/health`. Verificar `https://TU-SERVICIO.onrender.com/health` y registrar resultado real.
+- En Render, la conexión MySQL debe usar el endpoint accesible de Railway (**no** `Server=mysql`, que solo resuelve dentro de Compose); las credenciales se configuran como variables secretas del servicio y no se guardan en Git.
 
 ## Git e higiene
 
-En la verificación actual, `git status --short` muestra este `informe.md` como modificado. `.env`, `bin/` y `obj/` están ignorados; `.gitignore` excluye `logs/` mediante la regla `[Ll]ogs/`, confirmada con `git check-ignore`. No había `.env`, `bin/`, `obj/` ni `logs/` rastreados, y no se encontraron directorios/archivos temporales del bootstrap o login JSON en `%TEMP%`. Antes del commit, revisar el estado actualizado con `git status --short` (los cambios añadidos con `git add` aparecerán staged), además de `git diff --check` y `git diff --cached --name-only`; nunca incluir `.env`, logs, builds ni secretos.
-
-**Pendiente externo:** confirmar/publicar la imagen pública en Docker Hub y desplegar Render si corresponde. No se inventan nombres ni URLs.
+`.env` está excluido por `.gitignore`; también se ignoran `bin/`, `obj/` y `logs/`. Se comprobó que `.env` no está rastreado. Antes de entregar, revisar `git status --short`, `git diff --check` y el contenido staged; no incluir archivos de entorno, logs, builds ni credenciales.
