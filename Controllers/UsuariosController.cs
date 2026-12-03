@@ -32,7 +32,7 @@ public sealed class UsuariosController(IUsuarioService usuarios) : ControllerBas
 
     /// <summary>Crea una cuenta y guarda su contraseña como hash.</summary>
     [HttpPost]
-    [Authorize(Roles = "Administrador")]
+    [AllowAnonymous]
     [ProducesResponseType(typeof(UsuarioResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]

@@ -1,0 +1,46 @@
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?Set MYSQL_DATABASE in .env}
+      MYSQL_USER: ${MYSQL_USER:?Set MYSQL_USER in .env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+    ports:
+      - "${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping --host=127.0.0.1 --user=root --password=\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  Catalogo_Galactico_api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-8080}:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Server=mysql;Port=3306;Database=${MYSQL_DATABASE:?Set MYSQL_DATABASE in .env};User=${MYSQL_USER:?Set MYSQL_USER in .env};Password=${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}"
+      Jwt__Clave: ${JWT_CLAVE:?Set JWT_CLAVE in .env}
+      Jwt__Emisor: ${JWT_EMISOR:-CatalogoGalactico}
+      Jwt__Audiencia: ${JWT_AUDIENCIA:-CatalogoGalacticoClient}
+      Jwt__MinutosExpiracion: ${JWT_MINUTOS_EXPIRACION:-30}
+      Cifrado__Clave: ${CIFRADO_CLAVE:?Set CIFRADO_CLAVE in .env}
+      Cors__Origenes__0: ${CORS_ORIGEN:?Set CORS_ORIGEN in .env}
+    volumes:
+      - api_logs:/app/logs
+
+volumes:
+  mysql_data:
+  api_logs:

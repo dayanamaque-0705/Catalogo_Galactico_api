@@ -17,7 +17,7 @@ public sealed class UsuarioService(GalaxiaDb db, IPasswordHasher<Usuario> passwo
     public async Task<UsuarioResponse?> ObtenerPorIdAsync(int id, CancellationToken ct)
     {
         var usuario = await db.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id, ct);
-        return usuario is null ? null : new UsuarioResponse(usuario.Id, usuario.Correo, usuario.CreadoEn);
+        return usuario is null ? null : Map(usuario);
     }
 
     public async Task<UsuarioResponse?> CrearAsync(CrearUsuarioRequest request, CancellationToken ct)
@@ -45,6 +45,9 @@ public sealed class UsuarioService(GalaxiaDb db, IPasswordHasher<Usuario> passwo
             return null;
         }
 
-        return new UsuarioResponse(usuario.Id, usuario.Correo, usuario.CreadoEn);
+        return Map(usuario);
     }
+
+    private static UsuarioResponse Map(Usuario usuario) =>
+        new(usuario.Id, usuario.Correo, usuario.Rol, usuario.CreadoEn);
 }

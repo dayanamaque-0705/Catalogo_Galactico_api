@@ -65,6 +65,9 @@ builder.Services.AddControllers()
 builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services
+    .AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database");
 
 var jwtSection = builder.Configuration.GetSection(JwtOpciones.Seccion);
 builder.Services.Configure<JwtOpciones>(jwtSection);
@@ -133,5 +136,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHealthChecks("/health").AllowAnonymous();
 
 app.Run();

@@ -136,4 +136,4 @@ public sealed record LoginRequest
 public sealed record LoginResponse(string Token, DateTimeOffset ExpiraEn);
 
 /// <summary>Datos públicos de una cuenta, sin incluir su hash de contraseña.</summary>
-public sealed record UsuarioResponse(int Id, string Correo, DateTimeOffset CreadoEn);
+public sealed record UsuarioResponse(int Id, string Correo, string Rol, DateTimeOffset CreadoEn);
