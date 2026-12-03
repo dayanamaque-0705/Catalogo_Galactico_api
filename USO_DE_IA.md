@@ -18,9 +18,6 @@ Se utilizó la asistencia de IA para la organización, redacción y estructuraci
 
 ---
 
-## 3. Protección del reseteo de experiencia
+## 3. Autenticación y propiedad de recursos
 
-Se utilizó la asistencia de IA para implementar el filtro `AdminApiKeyFilter` y proteger `PUT /personajes/{id}/reseteo`. Esta operación puede reiniciar la experiencia o cambiar el rango de un personaje, por lo que no debía quedar disponible para cualquier consumidor de la API sin autorización.
-
-
-Se aceptó esta solución porque centraliza la comprobación de autorización en un filtro y evita repetirla dentro de la lógica del controlador. La clave no se incluye en el repositorio ni se devuelve en las respuestas de la API.
+Se utilizó la asistencia de IA para integrar autenticación JWT, proteger las rutas de personajes y cuentas, y comprobar que el propietario o un administrador acceda a cada recurso. El rol `Administrador` se valida con el mismo valor emitido en el claim `role` del token. Las cuentas nuevas reciben el rol `Usuario`, y la propiedad de cada personaje se obtiene del claim de identidad, no del request.

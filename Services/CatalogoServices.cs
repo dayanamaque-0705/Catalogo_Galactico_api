@@ -10,14 +10,18 @@ namespace Services;
 
 public interface ICatalogoService
 {
-    Task<IReadOnlyList<PersonajeResponse>> ObtenerPersonajesAsync(Faccion? faccion, bool? fuerzaSensitivo, CancellationToken ct);
+    Task<IReadOnlyList<PersonajeResponse>> ObtenerPersonajesAsync(
+        Faccion? faccion, bool? fuerzaSensitivo, int usuarioId, bool esAdministrador, CancellationToken ct);
+    Task<AccesoPersonajeResultado> VerificarAccesoPersonajeAsync(
+        int id, int usuarioId, bool esAdministrador, CancellationToken ct);
     Task<PersonajeResponse?> ObtenerPersonajeAsync(int id, CancellationToken ct);
-    Task<PersonajeResponse> CrearPersonajeAsync(CreatePersonajeDto dto, CancellationToken ct);
+    Task<PersonajeResponse> CrearPersonajeAsync(CreatePersonajeDto dto, int usuarioId, CancellationToken ct);
     Task<PersonajeResponse?> ActualizarPersonajeAsync(int id, CreatePersonajeDto dto, CancellationToken ct);
     Task<EliminarResultado> EliminarPersonajeAsync(int id, CancellationToken ct);
     Task<IReadOnlyList<CardResponse>> ObtenerCartasAsync(CancellationToken ct);
     Task<CardResponse?> ObtenerCartaAsync(int id, CancellationToken ct);
-    Task<IReadOnlyList<CardResponse>> ObtenerRankingPoderAsync(CancellationToken ct);
+    Task<IReadOnlyList<CardResponse>> ObtenerRankingPoderAsync(
+        int usuarioId, bool esAdministrador, CancellationToken ct);
     Task<CardResponse?> CrearCartaAsync(CreateCardDto dto, CancellationToken ct);
     Task<CardResponse?> ActualizarCartaAsync(int id, CreateCardDto dto, CancellationToken ct);
     Task<bool> EliminarCartaAsync(int id, CancellationToken ct);
@@ -41,6 +45,13 @@ public enum EliminarResultado
     TieneRelaciones
 }
 
+public enum AccesoPersonajeResultado
+{
+    Permitido,
+    Prohibido,
+    NoEncontrado
+}
+
 public sealed record EventoRespuestaEscritura(EventoResponse? Evento, string? Error, bool NoEncontrado = false);
 
 public sealed class CatalogoService(
@@ -50,9 +61,11 @@ public sealed class CatalogoService(
     private static readonly string[] Rangos = ["Recluta", "Comandante", "Líder", "Leyenda"];
 
     public async Task<IReadOnlyList<PersonajeResponse>> ObtenerPersonajesAsync(
-        Faccion? faccion, bool? fuerzaSensitivo, CancellationToken ct)
+        Faccion? faccion, bool? fuerzaSensitivo, int usuarioId, bool esAdministrador, CancellationToken ct)
     {
         var query = db.Personajes.AsNoTracking().AsQueryable();
+        if (!esAdministrador)
+            query = query.Where(p => p.UsuarioId == usuarioId);
         if (faccion.HasValue)
             query = query.Where(p => p.Faccion == faccion.Value);
         if (fuerzaSensitivo.HasValue)
@@ -61,19 +74,37 @@ public sealed class CatalogoService(
         return (await query.OrderBy(p => p.Id).ToListAsync(ct)).Select(Map).ToList();
     }
 
+    public async Task<AccesoPersonajeResultado> VerificarAccesoPersonajeAsync(
+        int id, int usuarioId, bool esAdministrador, CancellationToken ct)
+    {
+        var personaje = await db.Personajes.AsNoTracking()
+            .Where(p => p.Id == id)
+            .Select(p => new { p.UsuarioId })
+            .FirstOrDefaultAsync(ct);
+
+        if (personaje is null)
+            return AccesoPersonajeResultado.NoEncontrado;
+
+        return esAdministrador || personaje.UsuarioId == usuarioId
+            ? AccesoPersonajeResultado.Permitido
+            : AccesoPersonajeResultado.Prohibido;
+    }
+
     public async Task<PersonajeResponse?> ObtenerPersonajeAsync(int id, CancellationToken ct)
     {
         var personaje = await db.Personajes.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id, ct);
         return personaje is null ? null : Map(personaje);
     }
 
-    public async Task<PersonajeResponse> CrearPersonajeAsync(CreatePersonajeDto dto, CancellationToken ct)
+    public async Task<PersonajeResponse> CrearPersonajeAsync(
+        CreatePersonajeDto dto, int usuarioId, CancellationToken ct)
     {
         var personaje = new Personaje(
             0, dto.Nombre.Trim(), dto.Especie.Trim(), dto.Faccion,
             dto.Afiliacion.Trim(), dto.Estado, dto.FuerzaSensitivo)
         {
-            IdentidadSecretaCifrada = cifrado.Cifrar(dto.IdentidadSecreta)
+            IdentidadSecretaCifrada = cifrado.Cifrar(dto.IdentidadSecreta),
+            UsuarioId = usuarioId
         };
         db.Personajes.Add(personaje);
         await db.SaveChangesAsync(ct);
@@ -138,9 +169,16 @@ public sealed class CatalogoService(
         return carta is null ? null : Map(carta);
     }
 
-    public async Task<IReadOnlyList<CardResponse>> ObtenerRankingPoderAsync(CancellationToken ct) =>
-        (await db.Cartas.AsNoTracking().OrderByDescending(c => c.Poder).ToListAsync(ct))
-        .Select(Map).ToList();
+    public async Task<IReadOnlyList<CardResponse>> ObtenerRankingPoderAsync(
+        int usuarioId, bool esAdministrador, CancellationToken ct)
+    {
+        var query = db.Cartas.AsNoTracking().AsQueryable();
+        if (!esAdministrador)
+            query = query.Where(c => c.Personaje.UsuarioId == usuarioId);
+
+        return (await query.OrderByDescending(c => c.Poder).ToListAsync(ct))
+            .Select(Map).ToList();
+    }
 
     public async Task<CardResponse?> CrearCartaAsync(CreateCardDto dto, CancellationToken ct)
     {
@@ -393,9 +431,9 @@ public sealed class CatalogoService(
         new(id, dto.Nombre.Trim(), dto.Fecha, dto.Ubicacion.Trim(), dto.Descripcion.Trim(),
             dto.Participantes.Distinct().ToList(), dto.ResultadoGanador.Trim());
 
-    private PersonajeResponse Map(Personaje p) => new(
+    private static PersonajeResponse Map(Personaje p) => new(
         p.Id, p.Nombre, p.Especie, p.Faccion, p.Afiliacion, p.Estado, p.FuerzaSensitivo,
-        p.XP, p.Rango, cifrado.Descifrar(p.IdentidadSecretaCifrada));
+        p.XP, p.Rango);
 
     private static CardResponse Map(CardPersonaje c) =>
         new(c.Id, c.PersonajeId, c.Poder, c.HabilidadEspecial, c.Arma, c.NivelPeligrosidad, c.ImagenUrl);

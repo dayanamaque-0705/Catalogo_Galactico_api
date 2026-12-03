@@ -30,6 +30,7 @@ public sealed class UsuarioService(GalaxiaDb db, IPasswordHasher<Usuario> passwo
         {
             Correo = correo,
             PasswordHash = string.Empty,
+            Rol = RolesAplicacion.Usuario,
             CreadoEn = DateTimeOffset.UtcNow
         };
         usuario.PasswordHash = passwordHasher.HashPassword(usuario, request.Contrasena);

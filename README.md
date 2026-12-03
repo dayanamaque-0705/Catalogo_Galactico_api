@@ -71,12 +71,12 @@ Desde Git Bash:
 
 Bash
 "/c/Program Files/MySQL/MySQL Server 8.4/bin/mysql.exe" -u root
-Ejecuta las siguientes sentencias SQL para crear la base de datos catalogo_galactico_db y el usuario del proyecto (catalogo_user / 07112005):
+Ejecuta las siguientes sentencias SQL para crear la base de datos `catalogo_galactico_db` y un usuario local. Sustituye el marcador por una contraseña fuerte que no publiques ni guardes en el repositorio:
 
 SQL
 CREATE DATABASE IF NOT EXISTS catalogo_galactico_db CHARACTER SET utf8mb4;
 
-CREATE USER IF NOT EXISTS 'catalogo_user'@'localhost' IDENTIFIED BY '07112005';
+CREATE USER IF NOT EXISTS 'catalogo_user'@'localhost' IDENTIFIED BY 'REEMPLAZA_CON_UNA_CLAVE_LOCAL_SEGURA';
 
 GRANT ALL PRIVILEGES ON catalogo_galactico_db.* TO 'catalogo_user'@'localhost';
 FLUSH PRIVILEGES;
@@ -85,8 +85,14 @@ En la terminal dentro del proyecto, configura la cadena de conexión local:
 
 Bash
 dotnet user-secrets init
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3306;Database=catalogo_galactico_db;User=catalogo_user;Password=07112005;"
-dotnet user-secrets list
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3306;Database=catalogo_galactico_db;User=catalogo_user;Password=TU_CLAVE_LOCAL;"
+dotnet user-secrets set "Jwt:Clave" "BASE64_DE_32_BYTES_ALEATORIOS"
+dotnet user-secrets set "Jwt:Emisor" "CatalogoGalactico"
+dotnet user-secrets set "Jwt:Audiencia" "CatalogoGalacticoClient"
+dotnet user-secrets set "Cifrado:Clave" "BASE64_DE_32_BYTES_ALEATORIOS"
+Genera claves distintas para `Jwt:Clave` y `Cifrado:Clave` (por ejemplo, con `openssl rand -base64 32`). No compartas la salida de `dotnet user-secrets list`.
+
+El auto-registro crea cuentas con rol `Usuario`. El rol `Administrador` debe asignarse únicamente por un proceso administrativo confiable; nunca se acepta el rol desde el request de registro. Para acceder a rutas protegidas, inicia sesión en `POST /auth/login` con `correo` y `contrasena` y envía el token obtenido como `Authorization: Bearer <token>`. Los personajes se asignan al usuario autenticado y solo su dueño o un administrador puede verlos o modificarlos.
 5. Configurar la Base de Datos (Elegir Opción A u Opción B)
 Puedes crear y estructurar las tablas en MySQL utilizando cualquiera de estas dos opciones:
 
@@ -106,7 +112,7 @@ Si prefieres ejecutar el esquema directamente o tuviste problemas de compilació
 
 Bash
 "/c/Program Files/MySQL/MySQL Server 8.4/bin/mysql.exe" -u catalogo_user -p catalogo_galactico_db
-(Ingresa la contraseña 07112005)
+(Ingresa la contraseña local que configuraste al crear el usuario MySQL.)
 
 Y ejecuta las sentencias para crear las tablas y registrar la migración:
 

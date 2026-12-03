@@ -202,6 +202,9 @@ namespace Catalogo_Galactico_api.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
 
+                    b.Property<int?>("UsuarioId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Rango")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -215,6 +218,8 @@ namespace Catalogo_Galactico_api.Migrations
                         .HasDefaultValue(0);
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId");
 
                     b.ToTable("Personajes");
 
@@ -278,6 +283,13 @@ namespace Catalogo_Galactico_api.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
 
+                    b.Property<string>("Rol")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasDefaultValue("Usuario");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Correo")
@@ -299,7 +311,19 @@ namespace Catalogo_Galactico_api.Migrations
 
             modelBuilder.Entity("Models.Personaje", b =>
                 {
+                    b.HasOne("Models.Usuario", "Usuario")
+                        .WithMany("Personajes")
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Usuario");
+
                     b.Navigation("Cartas");
+                });
+
+            modelBuilder.Entity("Models.Usuario", b =>
+                {
+                    b.Navigation("Personajes");
                 });
 #pragma warning restore 612, 618
         }

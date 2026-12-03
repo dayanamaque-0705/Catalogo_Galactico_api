@@ -34,6 +34,10 @@ public class GalaxiaDb : DbContext
             e.Property(p => p.Rango).HasMaxLength(50).HasDefaultValue("Recluta");
             e.Property(p => p.XP).HasDefaultValue(0);
             e.Property(p => p.IdentidadSecretaCifrada).HasMaxLength(1200);
+            e.HasOne(p => p.Usuario)
+                .WithMany(u => u.Personajes)
+                .HasForeignKey(p => p.UsuarioId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         // Seed Data: Personajes iniciales usando el catálogo estático
@@ -84,6 +88,7 @@ public class GalaxiaDb : DbContext
             e.Property(u => u.Correo).IsRequired().HasMaxLength(254);
             e.HasIndex(u => u.Correo).IsUnique();
             e.Property(u => u.PasswordHash).IsRequired().HasMaxLength(500);
+            e.Property(u => u.Rol).IsRequired().HasMaxLength(30).HasDefaultValue(RolesAplicacion.Usuario);
         });
     }
 }

@@ -14,5 +14,7 @@ public record Personaje(
     public int XP { get; init; } = 0;
     public string Rango { get; init; } = "Recluta";// Nivel de rango inicial
     public string? IdentidadSecretaCifrada { get; init; }
+    public int? UsuarioId { get; init; }
+    public Usuario? Usuario { get; init; }
     public ICollection<CardPersonaje> Cartas { get; } = new List<CardPersonaje>();
 }

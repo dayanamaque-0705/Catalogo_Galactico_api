@@ -33,8 +33,7 @@ public sealed record PersonajeResponse(
     Estado Estado,
     bool FuerzaSensitivo,
     int XP,
-    string Rango,
-    string? IdentidadSecreta);
+    string Rango);
 
 /// <summary>Datos para crear o actualizar una carta de personaje.</summary>
 public sealed record CreateCardDto
@@ -122,6 +121,19 @@ public sealed record CrearUsuarioRequest
     [Required, MinLength(12), StringLength(128)]
     public required string Contrasena { get; init; }
 }
+
+/// <summary>Credenciales para iniciar sesión.</summary>
+public sealed record LoginRequest
+{
+    [Required, EmailAddress, StringLength(254)]
+    public required string Correo { get; init; }
+
+    [Required, MinLength(1), StringLength(128)]
+    public required string Contrasena { get; init; }
+}
+
+/// <summary>Token de acceso y su vencimiento.</summary>
+public sealed record LoginResponse(string Token, DateTimeOffset ExpiraEn);
 
 /// <summary>Datos públicos de una cuenta, sin incluir su hash de contraseña.</summary>
 public sealed record UsuarioResponse(int Id, string Correo, DateTimeOffset CreadoEn);
