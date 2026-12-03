@@ -1,4 +1,4 @@
-# EC 4 — Informe de verificación
+# EC4 — Informe de verificación
 
 **Proyecto:** `Catalogo_Galactico_api` · **Actualizado:** 03-12-2026
 
