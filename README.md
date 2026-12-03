@@ -92,7 +92,7 @@ dotnet user-secrets set "Jwt:Audiencia" "CatalogoGalacticoClient"
 dotnet user-secrets set "Cifrado:Clave" "BASE64_DE_32_BYTES_ALEATORIOS"
 Genera claves distintas para `Jwt:Clave` y `Cifrado:Clave` (por ejemplo, con `openssl rand -base64 32`). No compartas la salida de `dotnet user-secrets list`.
 
-El auto-registro crea cuentas con rol `Usuario`. El rol `Administrador` debe asignarse únicamente por un proceso administrativo confiable; nunca se acepta el rol desde el request de registro. Para acceder a rutas protegidas, inicia sesión en `POST /auth/login` con `correo` y `contrasena` y envía el token obtenido como `Authorization: Bearer <token>`. Los personajes se asignan al usuario autenticado y solo su dueño o un administrador puede verlos o modificarlos.
+La creación de cuentas se realiza desde `POST /usuarios`, protegido para el rol `Administrador`. Las cuentas nuevas reciben el rol `Usuario`; nunca se acepta el rol desde el request. Para acceder a rutas protegidas, inicia sesión en `POST /auth/login` con `correo` y `contrasena` y envía el token obtenido como `Authorization: Bearer <token>`. Los personajes se asignan al usuario autenticado y solo su dueño o un administrador puede verlos o modificarlos.
 5. Configurar la Base de Datos (Elegir Opción A u Opción B)
 Puedes crear y estructurar las tablas en MySQL utilizando cualquiera de estas dos opciones:
 
